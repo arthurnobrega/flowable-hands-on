@@ -1,0 +1,6 @@
+POST http://localhost:8080/v1/handson/processes/<PROCESS_INSTANCE_ID>/answer
+Content-type: application/json
+
+{
+    "answer": "This is my answer!"
+}

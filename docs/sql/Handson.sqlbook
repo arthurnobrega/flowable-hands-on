@@ -1,0 +1,26 @@
+-- SQLBook: Code
+-- Get all activity instances for a process instance
+SELECT * FROM act_ru_actinst WHERE proc_inst_id_ = '87f94826-cd89-11f0-85e8-8679ef4dc1e3';
+-- SQLBook: Code
+-- List user tasks
+SELECT * FROM act_ru_task WHERE proc_inst_id_ = '87f94826-cd89-11f0-85e8-8679ef4dc1e3'
+-- SQLBook: Code
+-- See history
+SELECT act_type_, act_id_, act_name_, start_time_, end_time_ FROM act_hi_actinst WHERE proc_inst_id_='87f94826-cd89-11f0-85e8-8679ef4dc1e3' ORDER BY start_time_ ASC, end_time_ ASC
+-- SQLBook: Code
+SELECT 
+    d.ID_ AS detail_id,
+    d.PROC_INST_ID_,
+    d.VARIABLE_NAME_,
+    d.VARIABLE_TYPE_,
+    d.TEXT_ AS value_text,
+    d.NUMBER_ AS value_number,
+    d.REV_ AS revision,
+    d.TIME_ AS timestamp
+FROM 
+    ACT_HI_DETAIL d
+WHERE 
+    d.PROC_INST_ID_ = '87f94826-cd89-11f0-85e8-8679ef4dc1e3'
+    AND d.TYPE_ = 'VariableUpdate'
+ORDER BY 
+    d.TIME_ ASC, d.REV_ ASC;

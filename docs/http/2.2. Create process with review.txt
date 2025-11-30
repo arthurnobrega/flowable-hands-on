@@ -1,0 +1,8 @@
+POST http://localhost:8080/v1/handson/processes
+Content-type: application/json
+
+{
+    "needsReview": true,
+    "contributor": "arthur@novatics.com.br",
+    "qaContributor": "vitor@novatics.com.br"
+}
