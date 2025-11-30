@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:flowable="http://flowable.org/bpmn" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" xmlns:design="http://flowable.org/design" typeLanguage="http://www.w3.org/2001/XMLSchema" expressionLanguage="http://www.w3.org/1999/XPath" targetNamespace="http://flowable.org/bpmn" exporter="Flowable Design" exporterVersion="2025.1.03" design:palette="flowable-work-process-palette">
+  <process id="contributorReviewProcess" name="Contributor Review Process" isExecutable="true">
+    <startEvent id="startEvent" name="Start Process" flowable:formFieldValidation="false" />
+    <sequenceFlow id="toContributorAnnotation" sourceRef="startEvent" targetRef="contributorAnnotationTask" />
+
+    <userTask id="contributorAnnotationTask" name="Contributor Annotation" flowable:assignee="${contributor}" flowable:formFieldValidation="false" />
+    <sequenceFlow id="toCheckReviewRequired" sourceRef="contributorAnnotationTask" targetRef="reviewRequiredGateway" />
+
+    <exclusiveGateway id="reviewRequiredGateway" name="Needs Review?" />
+    <sequenceFlow id="toQaContributorReview" name="Yes" sourceRef="reviewRequiredGateway" targetRef="qaContributorReviewTask">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${needsReview == true}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="toSendManagerEmailWithoutReview" name="No" sourceRef="reviewRequiredGateway" targetRef="sendManagerEmailTask">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${needsReview == false}]]></conditionExpression>
+    </sequenceFlow>
+
+    <userTask id="qaContributorReviewTask" name="QA Contributor Review" flowable:assignee="${qaContributor}" flowable:formFieldValidation="false" />
+    <sequenceFlow id="toCheckApproved" sourceRef="qaContributorReviewTask" targetRef="approvalGateway" />
+
+    <exclusiveGateway id="approvalGateway" name="Approved?" />
+    <sequenceFlow id="toContributorAnnotationRework" name="Rejected" sourceRef="approvalGateway" targetRef="contributorAnnotationTask">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${approved == false}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="toSendManagerEmailAfterApproved" name="Approved" sourceRef="approvalGateway" targetRef="sendManagerEmailTask">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${approved == true}]]></conditionExpression>
+    </sequenceFlow>
+
+    <serviceTask id="sendManagerEmailTask" name="Send email to Manager" flowable:type="mail">
+      <extensionElements>
+        <flowable:field name="to">
+          <flowable:string><![CDATA[manager@novatics.com.br]]></flowable:string>
+        </flowable:field>
+        <flowable:field name="from">
+          <flowable:string><![CDATA[hello@novatics.com.br]]></flowable:string>
+        </flowable:field>
+        <flowable:field name="subject">
+          <flowable:expression><![CDATA[Annotation of ${contributor} finished]]></flowable:expression>
+        </flowable:field>
+        <flowable:field name="html">
+          <flowable:expression><![CDATA[<p>The annotation of ${contributor} is finished.</p><p>Answer: ${answer}</p>]]></flowable:expression>
+        </flowable:field>
+      </extensionElements>
+    </serviceTask>
+    <sequenceFlow id="toSendContributorEmail" sourceRef="sendManagerEmailTask" targetRef="sendContributorEmailTask" />
+
+    <serviceTask id="sendContributorEmailTask" name="Send email to Contributor" flowable:type="mail">
+      <extensionElements>
+        <flowable:field name="to">
+          <flowable:expression><![CDATA[${contributor}]]></flowable:expression>
+        </flowable:field>
+        <flowable:field name="from">
+          <flowable:string><![CDATA[hello@novatics.com.br]]></flowable:string>
+        </flowable:field>
+        <flowable:field name="subject">
+          <flowable:string><![CDATA[Your annotation was finished]]></flowable:string>
+        </flowable:field>
+        <flowable:field name="html">
+          <flowable:string><![CDATA[<p>Your annotation was finished</p><p>Answer: ${answer}</p>]]></flowable:string>
+        </flowable:field>
+      </extensionElements>
+    </serviceTask>
+    <sequenceFlow id="toEnd" sourceRef="sendContributorEmailTask" targetRef="endEvent" />
+
+    <endEvent id="endEvent" name="End Process" />
+  </process>
+</definitions>
